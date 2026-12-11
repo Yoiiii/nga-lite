@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Refined geometric 'N' monogram in warm parchment ivory -->
+    <path
+        android:fillColor="#FAF8F4"
+        android:pathData="M34,74 L34,34 L42.5,34 L65.5,61.5 L65.5,34 L73.5,34 L73.5,74 L65,74 L42,46.5 L42,74 Z" />
+    <!-- Signature NGA editorial terracotta-bronze accent dot -->
+    <path
+        android:fillColor="#D4883A"
+        android:pathData="M78,69 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+</vector>

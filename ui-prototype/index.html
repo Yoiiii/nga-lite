@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="parchment">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NGA 轻阅 · 第三方 NGA 论坛 APP 现代 UI 原型</title>
+  <style>
+    /* =========================================
+       Theme Tokens: Parchment (Default) / Light / Dark
+       ========================================= */
+    :root,
+    [data-theme="parchment"] {
+      --studio-bg: radial-gradient(circle at 18% 15%, #efe3cb 0%, #e4d6bb 45%, #d6c4a3 100%);
+      --studio-card: rgba(255, 250, 240, 0.86);
+      --studio-border: rgba(120, 88, 42, 0.14);
+      --studio-text: #2c2217;
+      --studio-muted: #6e5b44;
+
+      --bg: #f6efe0;
+      --bg-elevated: #fdf9f0;
+      --bg-subtle: #efe5cf;
+      --bg-glass: rgba(253, 249, 240, 0.86);
+      --border: rgba(133, 98, 47, 0.14);
+      --border-strong: rgba(133, 98, 47, 0.24);
+      --text: #2a2117;
+      --text-secondary: #685742;
+      --text-tertiary: #96836a;
+      --accent: #b86f18;
+      --accent-soft: rgba(184, 111, 24, 0.12);
+      --accent-text: #ffffff;
+      --danger: #c64336;
+      --danger-soft: rgba(198, 67, 54, 0.12);
+      --success: #2c7a52;
+      --success-soft: rgba(44, 122, 82, 0.12);
+      --quote-bg: #f3ead6;
+      --quote-border: #c99242;
+      --shadow-sm: 0 2px 8px rgba(74, 52, 22, 0.05);
+      --shadow-md: 0 8px 24px rgba(74, 52, 22, 0.10);
+      --phone-bezel: #221c16;
+    }
+
+    [data-theme="light"] {
+      --studio-bg: radial-gradient(circle at 20% 10%, #eef2f7 0%, #e3e8f0 55%, #d7dfeb 100%);
+      --studio-card: rgba(255, 255, 255, 0.86);
+      --studio-border: rgba(15, 23, 42, 0.08);
+      --studio-text: #0f172a;
+      --studio-muted: #64748b;
+
+      --bg: #f4f6f9;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #edf0f5;
+      --bg-glass: rgba(255, 255, 255, 0.86);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #94a3b8;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.11);
+      --accent-text: #ffffff;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.10);
+      --quote-bg: #f8fafc;
+      --quote-border: #d97706;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --phone-bezel: #18181b;
+    }
+
+    [data-theme="dark"] {
+      --studio-bg: radial-gradient(circle at 20% 15%, #161b24 0%, #0d1016 55%, #07090d 100%);
+      --studio-card: rgba(22, 27, 36, 0.86);
+      --studio-border: rgba(255, 255, 255, 0.08);
+      --studio-text: #f1f5f9;
+      --studio-muted: #94a3b8;
+
+      --bg: #0e1116;
+      --bg-elevated: #161b22;
+      --bg-subtle: #1f2631;
+      --bg-glass: rgba(22, 27, 34, 0.86);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #edf2f7;
+      --text-secondary: #9aa7b8;
+      --text-tertiary: #687689;
+      --accent: #e59a3a;
+      --accent-soft: rgba(229, 154, 58, 0.15);
+      --accent-text: #14100a;
+      --danger: #f06558;
+      --danger-soft: rgba(240, 101, 88, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --quote-bg: #1b222c;
+      --quote-border: #e59a3a;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+      --phone-bezel: #090b0e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--studio-bg);
+      color: var(--studio-text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: background 0.3s ease;
+    }
+
+    /* =========================================
+       Studio Layout (Phone Frame + Inspector)
+       ========================================= */
+    .studio-layout {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 32px;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .phone-wrap {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .phone-frame {
+      width: 393px;
+      height: 836px;
+      background: var(--bg);
+      border-radius: 48px;
+      border: 10px solid var(--phone-bezel);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.28),
+        0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Status Bar & Dynamic Island */
+    .status-bar {
+      height: 46px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 30;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 108px;
+      height: 28px;
+      border-radius: 20px;
+      background: #0d0d0d;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+
+    .dynamic-island::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2f4b7c, #0a1020 70%);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    /* App Viewport */
+    .app-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      z-index: 5;
+    }
+
+    .screen.subpage {
+      transform: translateX(100%);
+      opacity: 1;
+      z-index: 20;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.subpage.active {
+      transform: translateX(0);
+    }
+
+    /* Top App Bar */
+    .app-header {
+      padding: 8px 16px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #d48823, #9c530e);
+      color: #fff8eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(184, 111, 24, 0.32);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-size: 15px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.accent {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Scrollable Content */
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 14px 96px;
+      scrollbar-width: none;
+    }
+
+    .scroll-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Pills / Segment Controls */
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(184, 111, 24, 0.24);
+    }
+
+    /* Thread Card */
+    .thread-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .thread-card:active {
+      transform: scale(0.985);
+    }
+
+    .thread-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .thread-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .board-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 5px;
+      vertical-align: 1px;
+    }
+
+    .tag-hot { background: var(--danger-soft); color: var(--danger); }
+    .tag-digest { background: var(--success-soft); color: var(--success); }
+    .tag-pin { background: var(--accent-soft); color: var(--accent); }
+
+    .thread-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .thread-excerpt {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .thread-thumb-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .thumb-box {
+      height: 76px;
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thread-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .author-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .avatar-xs {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .stats-inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Forums Grid */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 12px 2px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .forum-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .forum-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+
+    .forum-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .forum-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .forum-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .forum-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .forum-sub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .pin-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pin-btn.pinned {
+      color: var(--accent);
+    }
+
+    /* Thread Detail Screen */
+    .detail-header {
+      padding: 8px 12px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .detail-header-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-header-title .t-board {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .detail-header-title .t-sub {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .post-floor {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .post-floor.hot-floor {
+      border-color: rgba(198, 67, 54, 0.28);
+      background: linear-gradient(180deg, var(--danger-soft), var(--bg-elevated) 44px);
+    }
+
+    .floor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .floor-user {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .floor-user-meta .u-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .op-badge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .floor-user-meta .u-sub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .floor-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      background: var(--bg-subtle);
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .post-content {
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .post-content p + p {
+      margin-top: 8px;
+    }
+
+    .bb-quote {
+      background: var(--quote-bg);
+      border-left: 3px solid var(--quote-border);
+      border-radius: 0 10px 10px 0;
+      padding: 8px 11px;
+      margin: 8px 0 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .bb-quote-author {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .bb-collapse {
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      margin: 10px 0;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+
+    .bb-collapse-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bb-collapse-body {
+      padding: 0 12px 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .bb-collapse.open .bb-collapse-body {
+      display: block;
+    }
+
+    .bb-img {
+      width: 100%;
+      height: 156px;
+      border-radius: 12px;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      color: #fff;
+      font-size: 12px;
+      cursor: zoom-in;
+    }
+
+    .bb-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .comments-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .comment-row + .comment-row {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .comment-author {
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .floor-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-pill.voted {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Bottom Reply Bar (Detail) */
+    .reply-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 14px 22px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .reply-fake-input {
+      flex: 1;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-tertiary);
+      padding: 0 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      height: 60px;
+      border-radius: 22px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 6px;
+      z-index: 15;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 48px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: 20px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Inbox & Profile Cards */
+    .notice-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .notice-card.unread {
+      border-left: 3px solid var(--accent);
+    }
+
+    .profile-hero {
+      background: linear-gradient(135deg, #c77b1d 0%, #8e4b0e 100%);
+      color: #fffaf0;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(154, 83, 14, 0.25);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .avatar-lg {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .checkin-btn {
+      margin-left: auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #fff7e6;
+      color: #9a520d;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .checkin-btn.done {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.16);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .profile-stats .val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .profile-stats .lbl {
+      font-size: 11px;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    .menu-group {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .menu-row {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .menu-row + .menu-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .menu-row .right-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    /* Bottom Sheet Modal (Compose / Search) */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      background: var(--bg-elevated);
+      border-radius: 24px 24px 0 0;
+      padding: 14px 16px 26px;
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 82%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 4px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .compose-input,
+    .compose-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .compose-textarea {
+      min-height: 110px;
+      resize: none;
+      line-height: 1.55;
+    }
+
+    .bb-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bb-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(24, 24, 27, 0.92);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       Right Studio Panel (Theme + Live API Inspector)
+       ========================================= */
+    .studio-panel {
+      flex: 1;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 8px;
+    }
+
+    .panel-card {
+      background: var(--studio-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--studio-border);
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+    }
+
+    .panel-card h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+
+    .panel-card h2 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--studio-muted);
+    }
+
+    .theme-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .theme-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--studio-border);
+      background: transparent;
+      color: var(--studio-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .theme-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(128, 128, 128, 0.25);
+    }
+
+    .api-live-box {
+      background: rgba(15, 23, 42, 0.92);
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .api-method {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #d97706;
+      color: #fff;
+      font-weight: 700;
+      font-size: 10.5px;
+      margin-right: 6px;
+    }
+
+    .api-status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .api-status-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(128, 128, 128, 0.07);
+    }
+
+    .pill-ok {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill-warn {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-limit {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .quick-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .jump-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--studio-border);
+      background: transparent;
+      color: var(--studio-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .jump-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 12px;
+      }
+      .studio-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+      .studio-panel {
+        max-width: 393px;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 0;
+      }
+      .phone-frame {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+      .studio-panel {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-layout">
+    <!-- ==================== MOBILE PROTOTYPE ==================== -->
+    <div class="phone-wrap">
+      <div class="phone-frame" id="phoneFrame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span>16:20</span>
+          <div class="dynamic-island"></div>
+          <div class="status-icons">
+            <span>5G</span>
+            <span>94%</span>
+          </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast">已更新</div>
+
+        <!-- Viewport -->
+        <div class="app-viewport">
+          <!-- ===== TAB 1: FEED (发现) ===== -->
+          <section class="screen active" id="screen-feed">
+            <header class="app-header">
+              <div class="brand-title">
+                <div class="brand-mark">N</div>
+                <span>NGA 轻阅</span>
+              </div>
+              <div class="header-actions">
+                <button class="icon-btn" title="搜索" onclick="openSearch()">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+                <button class="icon-btn accent" title="发新帖" onclick="openCompose('new')">
+                  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="scroll-body">
+              <div class="chip-row" id="feedFilterChips">
+                <button class="chip active" data-filter="all" onclick="setFeedFilter('all', this)">综合热议</button>
+                <button class="chip" data-filter="wow" onclick="setFeedFilter('wow', this)">魔兽世界</button>
+                <button class="chip" data-filter="water" onclick="setFeedFilter('water', this)">网事杂谈</button>
+                <button class="chip" data-filter="hardware" onclick="setFeedFilter('hardware', this)">消费电子</button>
+                <button class="chip" data-filter="digest" onclick="setFeedFilter('digest', this)">精华合集</button>
+              </div>
+              <div id="feedList"></div>
+            </div>
+          </section>
+
+          <!-- ===== TAB 2: FORUMS (版块) ===== -->
+          <section class="screen" id="screen-forums">
+            <header class="app-header">
+              <div class="brand-title"><span>版块导航</span></div>
+              <div class="header-actions">
+                <button class="icon-btn" title="搜索版块" onclick="openSearch()">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="scroll-body">
+              <div class="section-title">
+                <span>我的常用版块</span>
+                <span style="font-size:11px;font-weight:500;color:var(--text-tertiary)">点击星标置顶</span>
+              </div>
+              <div class="forum-grid" id="pinnedForums"></div>
+
+              <div class="section-title">
+                <span>热门游戏与社区</span>
+              </div>
+              <div class="forum-grid" id="allForums"></div>
+            </div>
+          </section>
+
+          <!-- ===== TAB 3: INBOX (消息) ===== -->
+          <section class="screen" id="screen-inbox">
+            <header class="app-header">
+              <div class="brand-title"><span>消息中心</span></div>
+              <div class="header-actions">
+                <button class="icon-btn" title="全部已读" onclick="markAllRead()">
+                  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="scroll-body">
+              <div class="chip-row">
+                <button class="chip active" onclick="switchInboxTab('reply', this)">回复与引用</button>
+                <button class="chip" onclick="switchInboxTab('like', this)">赞与评分</button>
+                <button class="chip" onclick="switchInboxTab('pm', this)">短消息 (受限)</button>
+              </div>
+              <div id="inboxList"></div>
+            </div>
+          </section>
+
+          <!-- ===== TAB 4: PROFILE (我的) ===== -->
+          <section class="screen" id="screen-profile">
+            <header class="app-header">
+              <div class="brand-title"><span>个人中心</span></div>
+              <div class="header-actions">
+                <button class="icon-btn" title="切换主题" onclick="cycleTheme()">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="scroll-body">
+              <div class="profile-hero">
+                <div class="profile-top">
+                  <div class="avatar-lg">艾</div>
+                  <div>
+                    <div style="font-size:17px;font-weight:800;">艾泽拉斯观察员</div>
+                    <div style="font-size:12px;opacity:0.84;margin-top:2px;">UID 60482913 · 威望 14.2</div>
+                  </div>
+                  <button class="checkin-btn" id="checkinBtn" onclick="doCheckin()">每日签到</button>
+                </div>
+                <div class="profile-stats">
+                  <div>
+                    <div class="val">1,284</div>
+                    <div class="lbl">声望</div>
+                  </div>
+                  <div>
+                    <div class="val" id="coinCount">3金 42银</div>
+                    <div class="lbl">货币</div>
+                  </div>
+                  <div>
+                    <div class="val" id="favCount">28</div>
+                    <div class="lbl">收藏主题</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="menu-group">
+                <div class="menu-row" onclick="showToast('已模拟切换账号 · Cookie 多开管理'); logApi('COOKIE', '本地切换 ngaPassportUid / ngaPassportCid', '无需重复登录，支持多小号秒切')">
+                  <span>多账号管理</span>
+                  <span class="right-hint">已登录 2 个账号 ›</span>
+                </div>
+                <div class="menu-row" onclick="showToast('打开我的收藏列表'); logApi('POST', 'nuke.php?__lib=topic_favor&__act=topic_favor', '拉取用户云端收藏夹')">
+                  <span>我的收藏</span>
+                  <span class="right-hint">28 篇 ›</span>
+                </div>
+                <div class="menu-row" onclick="showToast('本地屏蔽词已生效：已过滤 3 个关键词'); logApi('LOCAL', '客户端本地过滤规则引擎', '支持关键词/UID屏蔽，不依赖官方额度')">
+                  <span>屏蔽词与黑名单</span>
+                  <span class="right-hint">3 条规则 ›</span>
+                </div>
+              </div>
+
+              <div class="menu-group">
+                <div class="menu-row" onclick="cycleTheme()">
+                  <span>外观主题</span>
+                  <span class="right-hint" id="themeLabel">暖雅羊皮纸 ›</span>
+                </div>
+                <div class="menu-row" onclick="showToast('已通过 WebView 验证 Cookie 有效'); logApi('WEBVIEW', 'nuke.php?__lib=login&__act=account&login', '推荐使用 WebView 拦截登录，兼容滑块风控')">
+                  <span>登录凭证状态</span>
+                  <span class="right-hint" style="color:var(--success)">Cookie 正常 ›</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== SUBPAGE: BOARD THREAD LIST ===== -->
+          <section class="screen subpage" id="screen-board">
+            <header class="detail-header">
+              <button class="icon-btn" onclick="closeSubpage('screen-board')">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <div class="detail-header-title">
+                <div class="t-board" id="boardFidLabel">FID -7</div>
+                <div class="t-sub" id="boardNameLabel">网事杂谈</div>
+              </div>
+              <button class="icon-btn accent" onclick="openCompose('new')">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </button>
+            </header>
+
+            <div class="scroll-body">
+              <div class="chip-row">
+                <button class="chip active">全部主题</button>
+                <button class="chip" onclick="showToast('筛选：只看精华帖 (recommend=1)'); logApi('POST', 'thread.php?fid=' + currentBoardFid + '&recommend=1&__output=14', '拉取版块精华主题')">只看精华</button>
+                <button class="chip" onclick="showToast('排序：按发帖时间'); logApi('POST', 'thread.php?fid=' + currentBoardFid + '&order_by=postdatedesc&__output=14', '按最新发表排序')">最新发布</button>
+              </div>
+              <div id="boardThreadList"></div>
+            </div>
+          </section>
+
+          <!-- ===== SUBPAGE: THREAD DETAIL ===== -->
+          <section class="screen subpage" id="screen-detail">
+            <header class="detail-header">
+              <button class="icon-btn" onclick="closeSubpage('screen-detail')">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <div class="detail-header-title">
+                <div class="t-board" id="detailBoardName">网事杂谈</div>
+                <div class="t-sub" id="detailHeaderTitle">帖子标题</div>
+              </div>
+              <button class="icon-btn" id="onlyOpBtn" title="只看楼主" onclick="toggleOnlyOp()" style="font-size:11px;font-weight:800;width:auto;padding:0 10px;">
+                只看楼主
+              </button>
+              <button class="icon-btn" id="favBtn" title="收藏" onclick="toggleFav()">
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </button>
+            </header>
+
+            <div class="scroll-body" id="detailScrollBody">
+              <div id="detailContent"></div>
+            </div>
+
+            <div class="reply-bar">
+              <div class="reply-fake-input" onclick="openCompose('reply')">写下你的回复，支持 BBCode 与表情...</div>
+              <button class="icon-btn" title="刷新楼层" onclick="showToast('已刷新最新楼层'); logApi('POST', 'read.php?tid=' + currentThreadId + '&page=1&__output=14', '重新拉取帖子最新楼层')">
+                <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              </button>
+            </div>
+          </section>
+
+          <!-- ===== BOTTOM NAVIGATION ===== -->
+          <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" data-tab="feed" onclick="switchTab('feed')">
+              <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
+              <span>发现</span>
+            </button>
+            <button class="nav-item" data-tab="forums" onclick="switchTab('forums')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+              <span>版块</span>
+            </button>
+            <button class="nav-item" data-tab="inbox" onclick="switchTab('inbox')">
+              <span class="nav-badge" id="inboxBadge">2</span>
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              <span>消息</span>
+            </button>
+            <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>我的</span>
+            </button>
+          </nav>
+
+          <!-- ===== COMPOSE SHEET ===== -->
+          <div class="sheet-backdrop" id="composeSheet" onclick="if(event.target===this) closeSheet('composeSheet')">
+            <div class="sheet-panel">
+              <div class="sheet-handle"></div>
+              <div class="sheet-title-row">
+                <strong id="composeTitle" style="font-size:15px;">回复主题</strong>
+                <button class="primary-btn" onclick="submitCompose()">发布</button>
+              </div>
+              <input class="compose-input" id="composeSubject" placeholder="输入帖子标题（如 [讨论] ...）" style="display:none;" />
+              <textarea class="compose-textarea" id="composeBody" placeholder="输入正文内容，可点击下方快捷插入 NGA BBCode 标签..."></textarea>
+              <div class="bb-toolbar">
+                <button class="bb-btn" onclick="insertTag('[b]', '[/b]')">加粗</button>
+                <button class="bb-btn" onclick="insertTag('[del]', '[/del]')">删除线</button>
+                <button class="bb-btn" onclick="insertTag('[collapse=点击展开]', '[/collapse]')">折叠</button>
+                <button class="bb-btn" onclick="insertTag('[s:ac:喘]', '')">AC娘表情</button>
+                <button class="bb-btn" onclick="showToast('调用 attach.php 上传本地图片（需 auth 校验）')">插图</button>
+                <label style="margin-left:auto;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="anonyCheck" /> 匿名
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== SEARCH SHEET ===== -->
+          <div class="sheet-backdrop" id="searchSheet" onclick="if(event.target===this) closeSheet('searchSheet')">
+            <div class="sheet-panel">
+              <div class="sheet-handle"></div>
+              <div class="sheet-title-row">
+                <strong style="font-size:15px;">搜索主题 / 版块</strong>
+                <button class="bb-btn" onclick="closeSheet('searchSheet')">关闭</button>
+              </div>
+              <input class="compose-input" id="searchInput" placeholder="输入关键词，例如：显卡、大秘境、咖啡..." oninput="runSearch(this.value)" />
+              <div style="font-size:11.5px;color:var(--text-tertiary);">
+                提示：实际接入 NGA `thread.php?key=...` 时存在官方搜索冷却时间（CD）。
+              </div>
+              <div id="searchResults" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== RIGHT STUDIO INSPECTOR ==================== -->
+    <aside class="studio-panel">
+      <div class="panel-card">
+        <h1>NGA 轻阅 · 现代 UI 原型</h1>
+        <p class="panel-desc">
+          面向第三方 NGA 客户端的现代化交互预览：保留 NGA 经典的<strong>暖雅羊皮纸</strong>阅读基因，同时融合无广告卡片流、原生 BBCode 折叠/引用、楼中楼贴条与多主题切换。
+        </p>
+
+        <div class="theme-switcher">
+          <button class="theme-btn active" data-theme-opt="parchment" onclick="setTheme('parchment')">
+            <span class="swatch" style="background:linear-gradient(135deg,#fdf9f0,#e6d4b3)"></span>
+            暖雅羊皮纸
+          </button>
+          <button class="theme-btn" data-theme-opt="light" onclick="setTheme('light')">
+            <span class="swatch" style="background:linear-gradient(135deg,#ffffff,#e2e8f0)"></span>
+            纯净浅色
+          </button>
+          <button class="theme-btn" data-theme-opt="dark" onclick="setTheme('dark')">
+            <span class="swatch" style="background:linear-gradient(135deg,#1e293b,#0b0f17)"></span>
+            暗夜护眼
+          </button>
+        </div>
+
+        <div class="quick-jumps">
+          <button class="jump-btn" onclick="openThread(40821901)">直达：帖子详情（含折叠/贴条）</button>
+          <button class="jump-btn" onclick="switchTab('forums')">版块导航</button>
+          <button class="jump-btn" onclick="openCompose('new')">发帖编辑器</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>
+          <span>实时 NGA 接口映射</span>
+          <span style="font-size:11px;font-weight:600;color:var(--studio-muted)">随左侧点击动态更新</span>
+        </h2>
+        <div class="api-live-box" id="apiLiveBox">
+          <div><span class="api-method">POST</span>https://bbs.nga.cn/app_api.php?__lib=home&__act=category&_v=2</div>
+          <div style="color:#94a3b8;margin-top:4px;">// 首页推荐流与热议聚合（__inchst=UTF8&__output=14）</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>第三方客户端功能可行性速览</h2>
+        <div class="api-status-list">
+          <div class="api-status-row">
+            <div><strong>看帖 / 版块 / BBCode / 收藏 / 签到</strong><br><span style="color:var(--studio-muted)">thread.php、read.php、nuke.php</span></div>
+            <span class="pill-ok">完全支持</span>
+          </div>
+          <div class="api-status-row">
+            <div><strong>发帖 / 回复 / 贴条 / 点赞 / 传图</strong><br><span style="color:var(--studio-muted)">post.php + attach.php（需 Cookie + auth）</span></div>
+            <span class="pill-ok">完全支持</span>
+          </div>
+          <div class="api-status-row">
+            <div><strong>站内搜索 / 私信 / 版务评分</strong><br><span style="color:var(--studio-muted)">官方搜索有 CD 限制，私信接口变动较多</span></div>
+            <span class="pill-warn">部分受限</span>
+          </div>
+          <div class="api-status-row">
+            <div><strong>系统级实时 Push 推送 / 商城活动</strong><br><span style="color:var(--studio-muted)">无官方推送通道，仅可前台刷新/轮询</span></div>
+            <span class="pill-limit">难以实现</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /* =========================================
+       Mock NGA Dataset
+       ========================================= */
+    const FORUMS = [
+      { fid: -7, name: "网事杂谈", sub: "晴风村 · 每日热议", icon: "💬", bg: "#f59e0b22", color: "#b45309", pinned: true, cat: "water" },
+      { fid: 7, name: "艾泽拉斯议事厅", sub: "魔兽世界综合", icon: "⚔️", bg: "#2563eb22", color: "#1d4ed8", pinned: true, cat: "wow" },
+      { fid: 334, name: "硬件配置", sub: "装机 · 显卡 · 外设", icon: "🖥️", bg: "#05966922", color: "#047857", pinned: true, cat: "hardware" },
+      { fid: -447601, name: "二次元国家地理", sub: "动画 · 漫画 · 轻小说", icon: "✨", bg: "#db277722", color: "#be185d", pinned: true, cat: "all" },
+      { fid: 414, name: "游戏综合讨论", sub: "单机 · 主机 · Steam", icon: "🎮", bg: "#7c3aed22", color: "#6d28d9", pinned: false, cat: "all" },
+      { fid: 436, name: "消费电子", sub: "手机 · 数码 · 摄影", icon: "📱", bg: "#0891b222", color: "#0e7490", pinned: false, cat: "hardware" },
+      { fid: -152678, name: "大时代", sub: "财经 · 职场 · 理财", icon: "📈", bg: "#dc262622", color: "#b91c1c", pinned: false, cat: "water" },
+      { fid: 485, name: "美食与咖啡", sub: "探店 · 下厨 · 手冲", icon: "☕", bg: "#92400e22", color: "#78350f", pinned: false, cat: "water" }
+    ];
+
+    const THREADS = [
+      {
+        tid: 40821901,
+        fid: 334,
+        board: "硬件配置",
+        cat: "hardware",
+        tag: { text: "精华", cls: "tag-digest" },
+        title: "[实测分享] 2026 年底 8000 元预算静音 ITX 装机记录：温控与风道优化全复盘",
+        excerpt: "折腾了两周终于把这台 11L 小钢炮压到了满载 68℃ 且几乎听不见风扇声，附完整配件清单、烤机曲线和理线避坑指南。",
+        author: "散热器研究员",
+        avatarBg: "#0f766e",
+        time: "18 分钟前",
+        replies: 146,
+        likes: 89,
+        digest: true,
+        thumbs: [
+          { label: "整机桌面效果", grad: "linear-gradient(135deg,#1e293b,#475569)" },
+          { label: "双烤温度曲线", grad: "linear-gradient(135deg,#0f766e,#14b8a6)" },
+          { label: "定制硅胶线走线", grad: "linear-gradient(135deg,#b45309,#f59e0b)" }
+        ],
+        floors: [
+          {
+            pid: 0, floor: "主楼", author: "散热器研究员", op: true, avatarBg: "#0f766e",
+            device: "Android · 杭州", time: "2026-12-11 15:52", likes: 89, score: "+30 声望 · +0.2 威望",
+            html: `
+              <p>最近把用了五年的中塔机箱换成了 11L 的竖置 ITX，核心诉求只有两个：<strong>桌面占地小</strong>，以及<strong>打游戏时风扇别起飞</strong>。</p>
+              <div class="bb-img" style="background:linear-gradient(135deg,#1e293b 0%,#0f766e 100%);">
+                <strong style="font-size:13px;">[附件图片] ITX 整机完成图 · 11.2L 阳极氧化银</strong>
+                <span style="opacity:0.8">NGA 图床 · 点击可查看大图</span>
+              </div>
+              <p>实测下来最关键的不是盲目堆水冷，而是把顶部排风做顺、给显卡做一条轻度降压曲线（0.925V 稳跑高频），满载直接降了 45W 功耗。</p>
+              <div class="bb-collapse" onclick="this.classList.toggle('open')">
+                <button class="bb-collapse-btn" type="button">
+                  <span>▸ 折叠内容：完整配置单与实测噪音/温度数据</span>
+                  <span>点击展开</span>
+                </button>
+                <div class="bb-collapse-body">
+                  • CPU：R7 9700X（PBO 负压 -25）<br>
+                  • 显卡：RTX 5070 紧凑双槽版<br>
+                  • 机箱：11.2L 铝制网孔 ITX<br>
+                  • 室温 22℃ 双烤 30 分钟：CPU 71℃，GPU 68℃，人位噪音 34.2 dB(A)。
+                </div>
+              </div>
+            `,
+            comments: [
+              { author: "风道警察", text: "负压 + 降压曲线确实是 ITX 唯一真神，抄作业了。" },
+              { author: "静音党", text: "求问顶部两把风扇用的什么型号？轴噪明显吗？" }
+            ]
+          },
+          {
+            pid: 70012, floor: "#1 · 热评", hot: true, author: "理线强迫症", op: false, avatarBg: "#b45309",
+            device: "iOS · 上海", time: "14 分钟前", likes: 54,
+            html: `
+              <p>太舒服了，这理线比我中塔机箱还干净！顺便提醒一下打算抄作业的老哥，定制硅胶线一定要按机箱实测长度减 2cm，不然电源仓下面还是会顶风扇。</p>
+            `,
+            comments: [
+              { author: "散热器研究员", text: "精准！我 24pin 线就是按实测减了 1.5cm 刚好贴合。" }
+            ]
+          },
+          {
+            pid: 70019, floor: "#2", author: "艾泽拉斯老猎人", op: false, avatarBg: "#4f46e5",
+            device: "Web · 成都", time: "9 分钟前", likes: 12,
+            html: `
+              <div class="bb-quote">
+                <div class="bb-quote-author">引用 #1 理线强迫症：</div>
+                定制硅胶线一定要按机箱实测长度减 2cm，不然电源仓下面还是会顶风扇。
+              </div>
+              <p>学到了，正准备双十二换小机箱，先收藏吃灰（不是）。另外问下楼主，这套玩魔兽主城团本帧数稳吗？</p>
+            `
+          }
+        ]
+      },
+      {
+        tid: 40821744,
+        fid: 7,
+        board: "艾泽拉斯议事厅",
+        cat: "wow",
+        tag: { text: "热议", cls: "tag-hot" },
+        title: "[讨论] 新赛季大秘境词缀改动体验：集合石治疗压力是不是终于降下来了？",
+        excerpt: "昨晚打了一晚上 12 层集合石，感觉驱散轴顺手了很多，不过尾王前的那波小怪还是容易翻车，大家体感如何？",
+        author: "圣光不加班",
+        avatarBg: "#2563eb",
+        time: "32 分钟前",
+        replies: 312,
+        likes: 128,
+        digest: false,
+        floors: [
+          {
+            pid: 0, floor: "主楼", author: "圣光不加班", op: true, avatarBg: "#2563eb",
+            device: "iOS · 北京", time: "2026-12-11 15:40", likes: 128,
+            html: `
+              <p>作为一名万年集合石奶萨，这周更新后打了 6 把 12 层，最直观的感受是<strong>不用再全程盯着框体血压飙升了</strong>。</p>
+              <p>以前那种“断漏一个钢条直接全队见天使”的绝望感少了很多，但尾王前那两波法系怪如果 T 聚怪太贪，依然很容易暴毙。</p>
+            `
+          },
+          {
+            pid: 70101, floor: "#1 · 热评", hot: true, author: "防战只冲锋", op: false, avatarBg: "#be123c",
+            device: "Android · 广州", time: "25 分钟前", likes: 73,
+            html: `<p>确实舒服了，以前我都不敢在集合石合波拉，现在只要 DPS 稍微交点群控，治疗基本能稳住。</p>`
+          }
+        ]
+      },
+      {
+        tid: 40821502,
+        fid: -7,
+        board: "网事杂谈",
+        cat: "water",
+        tag: { text: "晴风村", cls: "tag-pin" },
+        title: "[求助] 准备自己写一个现代审美的第三方 NGA 客户端，大家最在意哪些痛点？",
+        excerpt: "受够了开屏广告和臃肿的信息流，想做一个极简、支持羊皮纸与暗夜模式、阅读排版舒服的 Android 原生客户端，来征集下需求！",
+        author: "熬夜写Compose",
+        avatarBg: "#9333ea",
+        time: "1 小时前",
+        replies: 219,
+        likes: 204,
+        digest: true,
+        floors: [
+          {
+            pid: 0, floor: "主楼", author: "熬夜写Compose", op: true, avatarBg: "#9333ea",
+            device: "Android · 深圳", time: "2026-12-11 15:10", likes: 204, score: "+15 声望",
+            html: `
+              <p>打算用 Jetpack Compose 撸一个干净的第三方 NGA 客户端。目前调研了 <code>thread.php</code>、<code>read.php</code>、<code>post.php</code> 和 <code>nuke.php</code>，核心看帖发帖都能跑通。</p>
+              <p>想问问泥潭老哥，除了<strong>无广告</strong>和<strong>羊皮纸护眼配色</strong>，你们最刚需的功能是什么？</p>
+            `,
+            comments: [
+              { author: "泥潭十年老咸鱼", text: "1. 折叠和引用别排版错乱；2. 本地关键词屏蔽；3. 多账号秒切！" }
+            ]
+          }
+        ]
+      },
+      {
+        tid: 40821210,
+        fid: 485,
+        board: "美食与咖啡",
+        cat: "water",
+        tag: { text: "分享", cls: "tag-digest" },
+        title: "冬日居家手冲入门：300 元以内如何搭出一套不踩坑的器具组合",
+        excerpt: "不用一上来就买几千块的磨豆机，把预算花在刀刃上，百元手磨 + V60 滤杯就能冲出非常干净的花果香。",
+        author: "浅烘爱好者",
+        avatarBg: "#92400e",
+        time: "2 小时前",
+        replies: 64,
+        likes: 47,
+        digest: true,
+        floors: [
+          {
+            pid: 0, floor: "主楼", author: "浅烘爱好者", op: true, avatarBg: "#92400e",
+            device: "iOS · 苏州", time: "2026-12-11 14:05", likes: 47,
+            html: `<p>新手最容易踩的坑是买很贵的手冲壶，却用几十块的陶瓷磨豆机。其实<strong>磨豆机均匀度</strong>和<strong>豆子新鲜度</strong>占了 80% 的风味。</p>`
+          }
+        ]
+      }
+    ];
+
+    const INBOX_DATA = {
+      reply: [
+        { id: 1, unread: true, tid: 40821901, user: "理线强迫症", time: "14 分钟前", text: "回复了你的主题：太舒服了，这理线比我中塔机箱还干净！顺便提醒一下..." },
+        { id: 2, unread: true, tid: 40821502, user: "泥潭十年老咸鱼", time: "41 分钟前", text: "在你的主楼下贴条：1. 折叠和引用别排版错乱；2. 本地关键词屏蔽..." }
+      ],
+      like: [
+        { id: 3, unread: false, tid: 40821901, user: "版主 · 硬件区", time: "20 分钟前", text: "为你的主题评分：+30 声望，+0.2 威望，并加入精华区。" }
+      ],
+      pm: [
+        { id: 4, unread: false, tid: null, user: "接口能力提示", time: "系统说明", text: "NGA 短消息（nuke.php?__lib=message）接口限制较多且偶有变动，第三方客户端通常仅提供基础查看，完整私信建议跳转网页端。" }
+      ]
+    };
+
+    /* =========================================
+       App State
+       ========================================= */
+    let currentTab = "feed";
+    let currentFeedFilter = "all";
+    let currentBoardFid = -7;
+    let currentThreadId = 40821901;
+    let onlyOp = false;
+    let favThreads = new Set([40821901]);
+    let likedFloors = new Set();
+    let composeMode = "reply";
+    let checkedIn = false;
+
+    const THEME_ORDER = ["parchment", "light", "dark"];
+    const THEME_NAMES = { parchment: "暖雅羊皮纸", light: "纯净浅色", dark: "暗夜护眼" };
+
+    /* =========================================
+       Helpers
+       ========================================= */
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function logApi(method, endpoint, note) {
+      const box = document.getElementById("apiLiveBox");
+      if (!box) return;
+      box.innerHTML = `
+        <div><span class="api-method">${method}</span>${endpoint}</div>
+        <div style="color:#94a3b8;margin-top:4px;">// ${note}</div>
+      `;
+    }
+
+    /* =========================================
+       Renderers
+       ========================================= */
+    function renderThreadCard(t) {
+      const thumbsHtml = t.thumbs ? `
+        <div class="thread-thumb-row">
+          ${t.thumbs.map(tb => `<div class="thumb-box" style="background:${tb.grad}">${tb.label}</div>`).join("")}
+        </div>
+      ` : "";
+      return `
+        <article class="thread-card" onclick="openThread(${t.tid})">
+          <div class="thread-meta-top">
+            <span class="board-pill">${t.board}</span>
+            <span>${t.time}</span>
+          </div>
+          <h3 class="thread-title">
+            ${t.tag ? `<span class="tag-badge ${t.tag.cls}">${t.tag.text}</span>` : ""}${t.title}
+          </h3>
+          <p class="thread-excerpt">${t.excerpt}</p>
+          ${thumbsHtml}
+          <div class="thread-footer">
+            <div class="author-inline">
+              <span class="avatar-xs" style="background:${t.avatarBg}">${t.author[0]}</span>
+              <span>${t.author}</span>
+            </div>
+            <div class="stats-inline">
+              <span class="stat-item">👍 ${t.likes}</span>
+              <span class="stat-item">💬 ${t.replies}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFeed() {
+      const list = document.getElementById("feedList");
+      const filtered = THREADS.filter(t => {
+        if (currentFeedFilter === "all") return true;
+        if (currentFeedFilter === "digest") return t.digest;
+        return t.cat === currentFeedFilter;
+      });
+      list.innerHTML = filtered.map(renderThreadCard).join("");
+    }
+
+    function renderForums() {
+      const pinned = FORUMS.filter(f => f.pinned);
+      const others = FORUMS.filter(f => !f.pinned);
+      const renderCard = f => `
+        <div class="forum-card" onclick="openBoard(${f.fid})">
+          <div class="forum-icon" style="background:${f.bg};color:${f.color}">${f.icon}</div>
+          <div class="forum-info">
+            <div class="forum-name">${f.name}</div>
+            <div class="forum-sub">${f.sub}</div>
+          </div>
+          <button class="pin-btn ${f.pinned ? "pinned" : ""}" title="收藏/取消" onclick="event.stopPropagation(); togglePinForum(${f.fid})">
+            ${f.pinned ? "★" : "☆"}
+          </button>
+        </div>
+      `;
+      document.getElementById("pinnedForums").innerHTML = pinned.map(renderCard).join("");
+      document.getElementById("allForums").innerHTML = others.map(renderCard).join("");
+    }
+
+    function renderInbox(type = "reply") {
+      const items = INBOX_DATA[type] || [];
+      document.getElementById("inboxList").innerHTML = items.map(item => `
+        <div class="notice-card ${item.unread ? "unread" : ""}" onclick="${item.tid ? `openThread(${item.tid})` : `showToast('短消息建议外跳网页端查看')`}">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+            <strong style="color:var(--accent)">${item.user}</strong>
+            <span style="color:var(--text-tertiary)">${item.time}</span>
+          </div>
+          <div style="font-size:13.5px;line-height:1.5;color:var(--text-secondary)">${item.text}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderThreadDetail() {
+      const t = THREADS.find(x => x.tid === currentThreadId) || THREADS[0];
+      document.getElementById("detailBoardName").textContent = `${t.board} · TID ${t.tid}`;
+      document.getElementById("detailHeaderTitle").textContent = t.title;
+
+      const favBtn = document.getElementById("favBtn");
+      favBtn.style.color = favThreads.has(t.tid) ? "var(--accent)" : "";
+
+      const opBtn = document.getElementById("onlyOpBtn");
+      opBtn.style.background = onlyOp ? "var(--accent)" : "";
+      opBtn.style.color = onlyOp ? "var(--accent-text)" : "";
+
+      const floors = onlyOp ? t.floors.filter(f => f.op) : t.floors;
+      const html = `
+        <h2 style="font-size:17px;font-weight:800;line-height:1.45;margin:2px 2px 12px;">${t.title}</h2>
+        ${floors.map(f => {
+          const key = `${t.tid}-${f.pid}`;
+          const isVoted = likedFloors.has(key);
+          const count = f.likes + (isVoted ? 1 : 0);
+          const commentsHtml = f.comments && f.comments.length ? `
+            <div class="comments-box">
+              ${f.comments.map(c => `
+                <div class="comment-row"><span class="comment-author">${c.author}:</span>${c.text}</div>
+              `).join("")}
+            </div>
+          ` : "";
+          return `
+            <div class="post-floor ${f.hot ? "hot-floor" : ""}">
+              <div class="floor-head">
+                <div class="floor-user">
+                  <div class="avatar-sm" style="background:${f.avatarBg}">${f.author[0]}</div>
+                  <div class="floor-user-meta">
+                    <div class="u-name">${f.author} ${f.op ? `<span class="op-badge">楼主</span>` : ""}</div>
+                    <div class="u-sub">${f.time} · ${f.device}</div>
+                  </div>
+                </div>
+                <span class="floor-num">${f.floor}</span>
+              </div>
+              <div class="post-content">${f.html}</div>
+              ${f.score ? `<div class="bb-score">🏅 ${f.score}</div>` : ""}
+              ${commentsHtml}
+              <div class="floor-actions">
+                <div class="action-pill-group">
+                  <button class="action-pill ${isVoted ? "voted" : ""}" onclick="toggleLike('${key}')">
+                    👍 ${count}
+                  </button>
+                  <button class="action-pill" onclick="openCompose('reply', '${f.author}', '${f.floor}')">
+                    引用回复
+                  </button>
+                </div>
+                <button class="action-pill" onclick="showToast('已复制该楼层链接')">分享</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+      document.getElementById("detailContent").innerHTML = html;
+    }
+
+    /* =========================================
+       Navigation & Actions
+       ========================================= */
+    function switchTab(tab) {
+      currentTab = tab;
+      closeSubpage("screen-board");
+      closeSubpage("screen-detail");
+      document.querySelectorAll(".screen:not(.subpage)").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+
+      const apiMap = {
+        feed: ["POST", "https://bbs.nga.cn/app_api.php?__lib=home&__act=category&_v=2", "拉取首页聚合推荐流与热议帖"],
+        forums: ["POST", "https://bbs.nga.cn/app_api.php?__lib=favorforum&__act=sync", "同步用户收藏版块与全站版块树"],
+        inbox: ["POST", "https://bbs.nga.cn/nuke.php?__lib=noti&__act=get_all&__output=14", "轮询未读回复、引用、贴条与系统通知"],
+        profile: ["POST", "https://bbs.nga.cn/nuke.php?__lib=ucp&__act=get&__output=14", "读取当前 Cookie 对应 UID 的声望、威望与货币"]
+      };
+      logApi(...apiMap[tab]);
+    }
+
+    function setFeedFilter(filter, btn) {
+      currentFeedFilter = filter;
+      document.querySelectorAll("#feedFilterChips .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderFeed();
+      logApi("POST", `https://bbs.nga.cn/thread.php?filter=${filter}&page=1&__output=14`, `切换信息流频道：${btn.textContent}`);
+    }
+
+    function openBoard(fid) {
+      currentBoardFid = fid;
+      const forum = FORUMS.find(f => f.fid === fid) || FORUMS[0];
+      document.getElementById("boardFidLabel").textContent = `FID ${forum.fid}`;
+      document.getElementById("boardNameLabel").textContent = forum.name;
+      const list = THREADS.filter(t => t.fid === fid);
+      const displayList = list.length ? list : THREADS.slice(0, 2);
+      document.getElementById("boardThreadList").innerHTML = displayList.map(renderThreadCard).join("");
+      document.getElementById("screen-board").classList.add("active");
+      logApi("POST", `https://bbs.nga.cn/thread.php?fid=${fid}&page=1&__inchst=UTF8&__output=14`, `拉取「${forum.name}」版块主题列表`);
+    }
+
+    function openThread(tid) {
+      currentThreadId = tid;
+      onlyOp = false;
+      renderThreadDetail();
+      document.getElementById("detailScrollBody").scrollTop = 0;
+      document.getElementById("screen-detail").classList.add("active");
+      logApi("POST", `https://bbs.nga.cn/read.php?tid=${tid}&page=1&__inchst=UTF8&__output=14`, "读取帖子楼层详情与 BBCode 正文（解析前需清洗 \\t）");
+    }
+
+    function closeSubpage(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function togglePinForum(fid) {
+      const f = FORUMS.find(x => x.fid === fid);
+      if (!f) return;
+      f.pinned = !f.pinned;
+      renderForums();
+      showToast(f.pinned ? `已置顶「${f.name}」` : `已取消置顶「${f.name}」`);
+      logApi("POST", `https://bbs.nga.cn/nuke.php?__lib=forum_favor2&__act=${f.pinned ? "add" : "del"}&fid=${fid}`, "更新云端/本地常用版块收藏");
+    }
+
+    function toggleOnlyOp() {
+      onlyOp = !onlyOp;
+      renderThreadDetail();
+      showToast(onlyOp ? "已开启：只看楼主" : "已显示全部楼层");
+      logApi("POST", `https://bbs.nga.cn/read.php?tid=${currentThreadId}${onlyOp ? "&authorid=OP_UID" : ""}&__output=14`, onlyOp ? "按楼主 UID 过滤楼层" : "恢复显示全部回复");
+    }
+
+    function toggleFav() {
+      if (favThreads.has(currentThreadId)) {
+        favThreads.delete(currentThreadId);
+        showToast("已取消收藏");
+      } else {
+        favThreads.add(currentThreadId);
+        showToast("已加入收藏夹");
+      }
+      document.getElementById("favCount").textContent = 27 + favThreads.size;
+      renderThreadDetail();
+      logApi("POST", `https://bbs.nga.cn/nuke.php?__lib=topic_favor&__act=topic_favor&tid=${currentThreadId}`, "同步主题收藏状态");
+    }
+
+    function toggleLike(key) {
+      if (likedFloors.has(key)) {
+        likedFloors.delete(key);
+      } else {
+        likedFloors.add(key);
+        showToast("已点赞 +1");
+      }
+      renderThreadDetail();
+      logApi("POST", `https://bbs.nga.cn/nuke.php?__lib=topic_recommend&__act=add&tid=${currentThreadId}&value=1`, "提交楼层点赞（需登录 Cookie）");
+    }
+
+    function switchInboxTab(type, btn) {
+      btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderInbox(type);
+      if (type === "pm") {
+        logApi("POST", "https://bbs.nga.cn/nuke.php?__lib=message&__act=list_block", "短消息接口限制较多，建议基础查看+网页兜底");
+      } else {
+        logApi("POST", "https://bbs.nga.cn/nuke.php?__lib=noti&__act=get_all&__output=14", "拉取回复、贴条与评分提醒");
+      }
+    }
+
+    function markAllRead() {
+      INBOX_DATA.reply.forEach(i => i.unread = false);
+      document.getElementById("inboxBadge").style.display = "none";
+      renderInbox("reply");
+      showToast("已全部标记为已读");
+    }
+
+    function doCheckin() {
+      if (checkedIn) {
+        showToast("今日已签到过啦");
+        return;
+      }
+      checkedIn = true;
+      const btn = document.getElementById("checkinBtn");
+      btn.textContent = "今日已签 ✓";
+      btn.classList.add("done");
+      document.getElementById("coinCount").textContent = "3金 43银";
+      showToast("签到成功！获得 1 银币");
+      logApi("POST", "https://bbs.nga.cn/nuke.php?__lib=check_in&__act=check_in&__output=14", "每日签到接口（第三方稳定支持）");
+    }
+
+    /* =========================================
+       Compose & Search Sheets
+       ========================================= */
+    function openCompose(mode, quoteUser = "", quoteFloor = "") {
+      composeMode = mode;
+      const subjectEl = document.getElementById("composeSubject");
+      const bodyEl = document.getElementById("composeBody");
+      const titleEl = document.getElementById("composeTitle");
+      if (mode === "new") {
+        titleEl.textContent = "发表新主题";
+        subjectEl.style.display = "block";
+        subjectEl.value = "";
+        bodyEl.value = "";
+        logApi("POST", "https://bbs.nga.cn/post.php?action=new&fid=-7&step=1", "预检发帖权限并获取附件上传 auth");
+      } else {
+        titleEl.textContent = quoteUser ? `引用回复 ${quoteFloor} ${quoteUser}` : "回复当前主题";
+        subjectEl.style.display = "none";
+        bodyEl.value = quoteUser ? `[quote]引用 ${quoteFloor} ${quoteUser}[/quote]\n` : "";
+        logApi("POST", `https://bbs.nga.cn/post.php?action=reply&tid=${currentThreadId}&step=1`, "预检回复权限并获取表单校验参数");
+      }
+      document.getElementById("composeSheet").classList.add("open");
+    }
+
+    function closeSheet(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function insertTag(openTag, closeTag) {
+      const ta = document.getElementById("composeBody");
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const sel = ta.value.slice(start, end);
+      ta.value = ta.value.slice(0, start) + openTag + sel + closeTag + ta.value.slice(end);
+      ta.focus();
+    }
+
+    function submitCompose() {
+      const body = document.getElementById("composeBody").value.trim();
+      if (!body) {
+        showToast("请先输入内容");
+        return;
+      }
+      const isAnony = document.getElementById("anonyCheck").checked;
+      if (composeMode === "new") {
+        const title = document.getElementById("composeSubject").value.trim() || "[讨论] 来自 NGA 轻阅的新主题";
+        const newTid = Math.floor(40822000 + Math.random() * 900);
+        THREADS.unshift({
+          tid: newTid, fid: -7, board: "网事杂谈", cat: "water",
+          tag: { text: "新帖", cls: "tag-pin" },
+          title, excerpt: body,
+          author: isAnony ? "匿名用户" : "艾泽拉斯观察员",
+          avatarBg: isAnony ? "#64748b" : "#b86f18",
+          time: "刚刚", replies: 0, likes: 0, digest: false,
+          floors: [{
+            pid: 0, floor: "主楼", author: isAnony ? "匿名用户" : "艾泽拉斯观察员", op: true,
+            avatarBg: isAnony ? "#64748b" : "#b86f18", device: "Android · 本地预览", time: "刚刚", likes: 0,
+            html: `<p>${body.replace(/\n/g, "<br>")}</p>`
+          }]
+        });
+        renderFeed();
+        closeSheet("composeSheet");
+        openThread(newTid);
+        showToast("新主题发布成功");
+        logApi("POST", "https://bbs.nga.cn/post.php?action=new&step=2 (Form-Data)", "提交新主题（支持匿名参数 anony=1）");
+      } else {
+        const t = THREADS.find(x => x.tid === currentThreadId);
+        if (t) {
+          t.replies += 1;
+          t.floors.push({
+            pid: Date.now(),
+            floor: `#${t.floors.length}`,
+            author: isAnony ? "匿名用户" : "艾泽拉斯观察员",
+            op: false,
+            avatarBg: isAnony ? "#64748b" : "#b86f18",
+            device: "Android · 本地预览",
+            time: "刚刚",
+            likes: 0,
+            html: `<p>${body.replace(/\n/g, "<br>")}</p>`
+          });
+          renderThreadDetail();
+          renderFeed();
+        }
+        closeSheet("composeSheet");
+        showToast("回复已发布到楼层底部");
+        logApi("POST", `https://bbs.nga.cn/post.php?action=reply&tid=${currentThreadId}&step=2`, "Form-Data 提交回帖正文");
+      }
+    }
+
+    function openSearch() {
+      document.getElementById("searchInput").value = "";
+      runSearch("");
+      document.getElementById("searchSheet").classList.add("open");
+    }
+
+    function runSearch(q) {
+      const box = document.getElementById("searchResults");
+      const kw = q.trim().toLowerCase();
+      const hits = THREADS.filter(t => !kw || t.title.toLowerCase().includes(kw) || t.board.toLowerCase().includes(kw));
+      box.innerHTML = hits.map(t => `
+        <div class="notice-card" style="margin:0;padding:10px 12px;" onclick="closeSheet('searchSheet'); openThread(${t.tid})">
+          <div style="font-size:11px;color:var(--accent);font-weight:700;">${t.board}</div>
+          <div style="font-size:13.5px;font-weight:700;margin-top:2px;">${t.title}</div>
+        </div>
+      `).join("") || `<div style="font-size:13px;color:var(--text-tertiary);text-align:center;padding:16px;">未找到相关主题</div>`;
+      if (kw) {
+        logApi("POST", `https://bbs.nga.cn/thread.php?key=${encodeURIComponent(kw)}&__inchst=UTF8&__output=14`, "站内搜索（官方接口有较严格 CD 冷却限制）");
+      }
+    }
+
+    /* =========================================
+       Theme Switching
+       ========================================= */
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("themeLabel").textContent = `${THEME_NAMES[theme]} ›`;
+      document.querySelectorAll(".theme-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.themeOpt === theme);
+      });
+    }
+
+    function cycleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "parchment";
+      const next = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
+      setTheme(next);
+      showToast(`已切换主题：${THEME_NAMES[next]}`);
+    }
+
+    /* =========================================
+       Init
+       ========================================= */
+    renderFeed();
+    renderForums();
+    renderInbox("reply");
+  </script>
+</body>
+</html>

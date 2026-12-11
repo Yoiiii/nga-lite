@@ -20,7 +20,9 @@ data class ThreadSummary(
     val replies: Int,
     val recommend: Int = 0,
     val isDigest: Boolean = false,
-    val isTop: Boolean = false
+    val isTop: Boolean = false,
+    val hasAttachment: Boolean = false,
+    val coverImages: List<String> = emptyList()
 )
 
 data class FloorComment(
@@ -70,6 +72,7 @@ data class NgaAccount(
     val uid: String,
     val cid: String,
     val username: String = "UID $uid",
+    val avatarUrl: String = "",
     val reputation: String = "-",
     val moneyText: String = "-",
     val rvrc: String = "-"

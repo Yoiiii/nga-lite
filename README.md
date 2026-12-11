@@ -41,7 +41,7 @@
 ├── docs/
 │   └── nga-api-analysis.md      # NGA 第三方客户端接口与功能可行性分析文档
 └── dist/
-    └── NgaLite_v1.0.0.apk       # 已编译签名的 Release 安装包
+    └── NgaLite_v1.0.3.apk       # 已编译签名的最新 Release 安装包
 ```
 
 ---
@@ -49,19 +49,27 @@
 ## 构建与打包
 
 - **环境要求**：Android SDK (API 35/36)、JDK 17+（推荐 Android Studio JBR）、Gradle 9.6+
-- **版本号规范**：采用 3 位数语义化版本（当前 `v1.0.0`，`versionCode = 100`），定义于 `app/build.gradle.kts`
+- **版本号规范**：采用 3 位数语义化版本（当前 `v1.0.3`，`versionCode = 103`），定义于 `app/build.gradle.kts`
 - **打包命令**：
 
 ```bash
 gradle :app:exportReleaseApk
 ```
 
-编译完成后将自动输出重命名后的安装包至 `dist/NgaLite_v1.0.0.apk`。
+编译完成后将自动输出重命名后的安装包至 `dist/NgaLite_v1.0.3.apk`。
 
 ---
 
 ## 版本记录
 
+- **v1.0.3**
+  - 完整解析 NGA 多格式头像字段（JSON 对象、带尾缀 URL 等），帖子所有楼层与个人中心支持展示真实用户头像。
+- **v1.0.2**
+  - 首页顶部 Tab 自动同步 NGA 云端收藏版块（`forum_favor2`），支持一键管理。
+  - 帖子列表支持展示主图 / 多图缩略图网格。
+  - 新增 NGA 官方表情包行内图片渲染（覆盖 AC 娘、A2、潘斯特、迪特、企鹅及经典数字表情）。
+- **v1.0.1**
+  - 修复登录页 WebView 高度测量与 NGA / 178 跨域混合内容兼容问题，新增三线路切换、加载进度条与手动同步凭证按钮。
 - **v1.0.0**
   - 首发版本：完成三套极简现代主题、自定义自适应应用图标、全量 NGA 接口接入、BBCode 解析、WebView 登录与多账号管理、发帖/回复/传图、收藏/签到/通知与本地关键词屏蔽。
 

@@ -109,12 +109,16 @@ private fun NgaLiteApp(vm: NgaViewModel = viewModel()) {
                     onSelectBoard = vm::selectBoard,
                     onToggleRecommend = vm::toggleRecommendOnly,
                     onToggleOrder = vm::toggleOrderByPostDate,
-                    onRefresh = { vm.loadFeed(reset = true) },
+                    onRefresh = {
+                        vm.syncFavoriteForums()
+                        vm.loadFeed(reset = true)
+                    },
                     onLoadMore = { vm.loadFeed(reset = false) },
                     onOpenThread = vm::openThread,
                     onOpenSearch = vm::openSearch,
                     onOpenCompose = vm::openCompose,
-                    onOpenLogin = vm::openLogin
+                    onOpenLogin = vm::openLogin,
+                    onManageForums = { vm.selectTab(MainTab.FORUMS) }
                 )
                 MainTab.FORUMS -> ForumsScreen(
                     forums = state.forums,

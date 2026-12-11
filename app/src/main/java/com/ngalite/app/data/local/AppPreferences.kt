@@ -39,6 +39,7 @@ class AppPreferences(context: Context) {
                     uid = o.optString("uid"),
                     cid = o.optString("cid"),
                     username = o.optString("username", "UID ${o.optString("uid")}"),
+                    avatarUrl = o.optString("avatarUrl", ""),
                     reputation = o.optString("reputation", "-"),
                     moneyText = o.optString("moneyText", "-"),
                     rvrc = o.optString("rvrc", "-")
@@ -54,6 +55,7 @@ class AppPreferences(context: Context) {
                 put("uid", a.uid)
                 put("cid", a.cid)
                 put("username", a.username)
+                put("avatarUrl", a.avatarUrl)
                 put("reputation", a.reputation)
                 put("moneyText", a.moneyText)
                 put("rvrc", a.rvrc)

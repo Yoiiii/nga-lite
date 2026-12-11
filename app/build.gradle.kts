@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersionName = "1.0.0"
-val appVersionCode = 100
+val appVersionName = "1.0.3"
+val appVersionCode = 103
 
 android {
     namespace = "com.ngalite.app"

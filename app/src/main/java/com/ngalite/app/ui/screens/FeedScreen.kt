@@ -38,14 +38,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.ngalite.app.data.model.ThreadSummary
 import com.ngalite.app.data.network.NgaApiClient
 import com.ngalite.app.ui.ComposeRequest
 import com.ngalite.app.ui.NgaUiState
+import com.ngalite.app.ui.components.RichEmoteText
 import com.ngalite.app.ui.theme.LocalNgaColors
 
 @Composable
@@ -59,7 +62,8 @@ fun FeedScreen(
     onOpenThread: (Long) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenCompose: (ComposeRequest) -> Unit,
-    onOpenLogin: () -> Unit
+    onOpenLogin: () -> Unit,
+    onManageForums: () -> Unit
 ) {
     val c = LocalNgaColors.current
     val pinnedForums = state.forums.filter { it.isPinned }.ifEmpty { state.forums.take(4) }
@@ -145,6 +149,15 @@ fun FeedScreen(
                     )
                 }
             }
+            Text(
+                text = "+ 管理",
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Medium,
+                color = c.inkTertiary,
+                modifier = Modifier
+                    .clickable(onClick = onManageForums)
+                    .padding(bottom = 6.dp)
+            )
         }
         HorizontalDivider(color = c.hairline)
 
@@ -329,7 +342,7 @@ fun ThreadRowItem(
 
             Spacer(Modifier.height(6.dp))
 
-            Text(
+            RichEmoteText(
                 text = thread.subject,
                 fontSize = 15.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -338,6 +351,41 @@ fun ThreadRowItem(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+
+            // Thread Main / Cover Image(s)
+            if (thread.coverImages.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                if (thread.coverImages.size == 1) {
+                    AsyncImage(
+                        model = thread.coverImages.first(),
+                        contentDescription = "帖子主图",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(168.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(c.surfaceSubtle)
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        thread.coverImages.take(3).forEach { imgUrl ->
+                            AsyncImage(
+                                model = imgUrl,
+                                contentDescription = "帖子配图",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(94.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(c.surfaceSubtle)
+                            )
+                        }
+                    }
+                }
+            }
 
             Spacer(Modifier.height(10.dp))
 

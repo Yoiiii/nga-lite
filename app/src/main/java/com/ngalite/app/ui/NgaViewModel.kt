@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 enum class MainTab { FEED, FORUMS, INBOX, PROFILE }
@@ -91,6 +93,8 @@ class NgaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefs = AppPreferences(application)
     private val api = NgaApiClient(prefs)
+    private val coverImageCache = mutableMapOf<Long, List<String>>()
+    private val coverSemaphore = Semaphore(3)
 
     private val _uiState = MutableStateFlow(
         NgaUiState(
@@ -108,6 +112,21 @@ class NgaViewModel(application: Application) : AndroidViewModel(application) {
         val firstForum = _uiState.value.forums.firstOrNull { it.isPinned } ?: _uiState.value.forums.first()
         selectBoard(firstForum.fid, firstForum.name)
         refreshActiveProfile()
+        syncFavoriteForums()
+    }
+
+    fun syncFavoriteForums() {
+        if (prefs.getActiveAccount() == null) return
+        viewModelScope.launch {
+            api.fetchFavoriteForums().onSuccess { cloudFavs ->
+                if (cloudFavs.isEmpty()) return@onSuccess
+                val cloudFids = cloudFavs.map { it.fid }.toSet()
+                val localOthers = _uiState.value.forums.filterNot { it.fid in cloudFids }
+                val merged = cloudFavs + localOthers
+                prefs.saveForums(merged)
+                _uiState.update { it.copy(forums = merged) }
+            }
+        }
     }
 
     fun showToast(msg: String) {
@@ -188,8 +207,12 @@ class NgaViewModel(application: Application) : AndroidViewModel(application) {
                 orderByPostDate = state.orderByPostDate,
                 boardNameHint = state.activeBoardName
             ).onSuccess { list ->
+                val withCache = list.map { t ->
+                    val cached = coverImageCache[t.tid]
+                    if (t.coverImages.isEmpty() && !cached.isNullOrEmpty()) t.copy(coverImages = cached) else t
+                }
                 _uiState.update { s ->
-                    val merged = if (reset) list else (s.feedThreads + list).distinctBy { it.tid }
+                    val merged = if (reset) withCache else (s.feedThreads + withCache).distinctBy { it.tid }
                     s.copy(
                         feedThreads = merged,
                         feedPage = nextPage,
@@ -197,6 +220,7 @@ class NgaViewModel(application: Application) : AndroidViewModel(application) {
                         feedError = null
                     )
                 }
+                enrichCoverImages(withCache)
             }.onFailure { err ->
                 _uiState.update {
                     it.copy(
@@ -208,12 +232,42 @@ class NgaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun enrichCoverImages(threads: List<ThreadSummary>) {
+        val candidates = threads
+            .filter { it.hasAttachment && it.coverImages.isEmpty() && !coverImageCache.containsKey(it.tid) }
+            .take(8)
+        candidates.forEach { thread ->
+            viewModelScope.launch {
+                val imgs = coverSemaphore.withPermit {
+                    api.fetchThreadCoverImages(thread.tid)
+                }
+                coverImageCache[thread.tid] = imgs
+                if (imgs.isNotEmpty()) {
+                    _uiState.update { s ->
+                        s.copy(
+                            feedThreads = s.feedThreads.map { item ->
+                                if (item.tid == thread.tid) item.copy(coverImages = imgs) else item
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun toggleForumPin(fid: Int) {
+        val target = _uiState.value.forums.firstOrNull { it.fid == fid }
+        val newPinned = !(target?.isPinned ?: false)
         val updated = _uiState.value.forums.map {
-            if (it.fid == fid) it.copy(isPinned = !it.isPinned) else it
+            if (it.fid == fid) it.copy(isPinned = newPinned) else it
         }
         prefs.saveForums(updated)
         _uiState.update { it.copy(forums = updated) }
+        if (prefs.getActiveAccount() != null) {
+            viewModelScope.launch {
+                api.toggleFavoriteForum(fid, add = newPinned)
+            }
+        }
     }
 
     fun addCustomForum(fid: Int, name: String) {
@@ -429,6 +483,7 @@ class NgaViewModel(application: Application) : AndroidViewModel(application) {
         }
         showToast("登录成功（UID $cleanUid）")
         refreshActiveProfile()
+        syncFavoriteForums()
         loadFeed(reset = true)
     }
 
@@ -442,6 +497,7 @@ class NgaViewModel(application: Application) : AndroidViewModel(application) {
         }
         showToast("已切换账号 UID $uid")
         refreshActiveProfile()
+        syncFavoriteForums()
         loadFeed(reset = true)
     }
 

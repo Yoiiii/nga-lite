@@ -2,6 +2,7 @@ package com.ngalite.app.data.network
 
 import com.ngalite.app.data.local.AppPreferences
 import com.ngalite.app.data.model.FloorComment
+import com.ngalite.app.data.model.ForumBoard
 import com.ngalite.app.data.model.NgaAccount
 import com.ngalite.app.data.model.NotificationItem
 import com.ngalite.app.data.model.PostFloor
@@ -198,8 +199,51 @@ class NgaApiClient(private val prefs: AppPreferences) {
                 val typeFlags = o.optInt("type", 0)
                 val isDigest = (typeFlags and 8192) != 0 || o.optInt("recommend", 0) > 20
                 val isTop = o.optInt("topped_topic", 0) > 0
+                val hasAttachment = (typeFlags and 1024) != 0 || o.has("attachs")
                 val parentName = o.optJSONObject("parent")?.optString("2")?.takeIf { it.isNotBlank() }
                     ?: forumName
+
+                // Extract thread cover / attachment preview images if present in thread.php response
+                val covers = mutableListOf<String>()
+                fun collectImg(rawUrl: String?) {
+                    if (rawUrl.isNullOrBlank()) return
+                    val lower = rawUrl.lowercase(Locale.ROOT)
+                    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") ||
+                        lower.endsWith(".webp") || lower.endsWith(".gif") || lower.contains("mon_")
+                    ) {
+                        val resolved = BbCodeParser.resolveNgaImageUrl(rawUrl)
+                        if (resolved.isNotEmpty() && resolved !in covers && covers.size < 3) {
+                            covers.add(resolved)
+                        }
+                    }
+                }
+                fun scanAttachContainer(node: Any?) {
+                    when (node) {
+                        is JSONObject -> {
+                            val type = node.optString("type", "")
+                            val aUrl = node.optString("attachurl", "").ifBlank { node.optString("url", "") }
+                            if (aUrl.isNotBlank() && (type.isBlank() || type == "img")) {
+                                collectImg(aUrl)
+                            }
+                            node.keys().forEach { k ->
+                                if (covers.size < 3) {
+                                    val child = node.opt(k)
+                                    if (child is JSONObject || child is JSONArray) scanAttachContainer(child)
+                                }
+                            }
+                        }
+                        is JSONArray -> {
+                            for (i in 0 until node.length()) {
+                                if (covers.size >= 3) break
+                                scanAttachContainer(node.opt(i))
+                            }
+                        }
+                    }
+                }
+                scanAttachContainer(o.opt("attachs"))
+                if (covers.isEmpty()) {
+                    scanAttachContainer(o.optJSONObject("topic_misc_var"))
+                }
 
                 result.add(
                     ThreadSummary(
@@ -214,7 +258,9 @@ class NgaApiClient(private val prefs: AppPreferences) {
                         replies = o.optInt("replies", 0),
                         recommend = o.optInt("recommend", 0),
                         isDigest = isDigest,
-                        isTop = isTop
+                        isTop = isTop,
+                        hasAttachment = hasAttachment,
+                        coverImages = covers
                     )
                 )
             }
@@ -279,8 +325,7 @@ class NgaApiClient(private val prefs: AppPreferences) {
                 val uid = o.optLong("authorid", 0L)
                 val userObj = uObj.optJSONObject(uid.toString())
                 val username = userObj?.optString("username")?.takeIf { it.isNotBlank() } ?: "匿名用户"
-                val rawAvatar = userObj?.optString("avatar").orEmpty()
-                val avatarUrl = if (rawAvatar.startsWith("http")) rawAvatar else ""
+                val avatarUrl = parseNgaAvatar(userObj?.opt("avatar"))
                 val lou = o.optInt("lou", 0)
                 val pid = o.optLong("pid", 0L)
                 val content = o.optString("content", "")
@@ -562,10 +607,79 @@ class NgaApiClient(private val prefs: AppPreferences) {
                 uid = uid,
                 cid = existing?.cid.orEmpty(),
                 username = data.optString("username", "UID $uid"),
+                avatarUrl = parseNgaAvatar(data.opt("avatar")),
                 reputation = data.optString("posts", "-"),
                 moneyText = moneyText,
                 rvrc = rvrc
             )
+        }
+    }
+
+    suspend fun fetchThreadCoverImages(tid: Long): List<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val detail = fetchThreadDetail(tid = tid, page = 1).getOrNull() ?: return@runCatching emptyList()
+            val firstFloor = detail.floors.firstOrNull() ?: return@runCatching emptyList()
+            val blocks = BbCodeParser.parse(firstFloor.content, firstFloor.attachImages)
+            blocks.filterIsInstance<com.ngalite.app.util.BbBlock.Image>()
+                .map { it.url }
+                .distinct()
+                .take(3)
+        }.getOrDefault(emptyList())
+    }
+
+    suspend fun fetchFavoriteForums(): Result<List<ForumBoard>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val params = linkedMapOf(
+                "__lib" to "forum_favor2",
+                "__act" to "forum_favor",
+                "action" to "get",
+                "__inchst" to "UTF8",
+                "__output" to "11"
+            )
+            val raw = executeRequest("${baseUrl()}/nuke.php", params)
+            val json = parseNgaJson(raw)
+            val data0 = json.optJSONObject("data")?.opt("0")
+            val result = mutableListOf<ForumBoard>()
+
+            fun parseOne(o: JSONObject) {
+                val fid = o.optInt("fid", 0)
+                val name = BbCodeParser.decodeEntities(o.optString("name", "")).trim()
+                if (fid != 0 && name.isNotEmpty()) {
+                    result.add(
+                        ForumBoard(
+                            fid = fid,
+                            name = name,
+                            subtitle = "云端收藏 · FID $fid",
+                            code = name.take(1),
+                            isPinned = true
+                        )
+                    )
+                }
+            }
+
+            when (data0) {
+                is JSONObject -> data0.keys().forEach { k -> data0.optJSONObject(k)?.let(::parseOne) }
+                is JSONArray -> for (i in 0 until data0.length()) data0.optJSONObject(i)?.let(::parseOne)
+            }
+            result
+        }
+    }
+
+    suspend fun toggleFavoriteForum(fid: Int, add: Boolean): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val params = linkedMapOf(
+                "__lib" to "forum_favor2",
+                "__act" to "forum_favor",
+                "action" to if (add) "add" else "del",
+                "fid" to fid.toString(),
+                "__inchst" to "UTF8",
+                "__output" to "11"
+            )
+            val raw = executeRequest("${baseUrl()}/nuke.php", params)
+            val json = parseNgaJson(raw)
+            val err = extractErrorMessage(json)
+            if (json.has("error") && !err.isNullOrBlank()) throw IllegalStateException(err)
+            if (add) "已收藏版块" else "已取消收藏版块"
         }
     }
 
@@ -615,6 +729,39 @@ class NgaApiClient(private val prefs: AppPreferences) {
                 }
             }
             items
+        }
+    }
+
+    private fun parseNgaAvatar(node: Any?): String {
+        if (node == null || node == JSONObject.NULL) return ""
+        var raw = when (node) {
+            is JSONObject -> {
+                node.optString("0").ifBlank {
+                    node.keys().asSequence()
+                        .mapNotNull { k -> node.optString(k).takeIf { it.startsWith("http") || it.startsWith("//") } }
+                        .firstOrNull().orEmpty()
+                }
+            }
+            is String -> node.trim()
+            else -> ""
+        }
+        if (raw.startsWith("{")) {
+            val parsed = runCatching { JSONObject(raw) }.getOrNull()
+            if (parsed != null) {
+                raw = parsed.optString("0").ifBlank {
+                    parsed.keys().asSequence()
+                        .mapNotNull { k -> parsed.optString(k).takeIf { it.startsWith("http") || it.startsWith("//") } }
+                        .firstOrNull().orEmpty()
+                }
+            }
+        }
+        // NGA sometimes appends /*...*/ metadata after avatar URL
+        raw = raw.substringBefore("/*").trim()
+        return when {
+            raw.startsWith("https://") -> raw
+            raw.startsWith("http://") -> raw.replaceFirst("http://", "https://")
+            raw.startsWith("//") -> "https:$raw"
+            else -> ""
         }
     }
 

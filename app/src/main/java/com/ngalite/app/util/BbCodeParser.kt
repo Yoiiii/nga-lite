@@ -92,8 +92,7 @@ object BbCodeParser {
 
     fun stripInlineTags(input: String): String {
         var s = input
-        // Replace NGA emotes [s:ac:xxx] with clean readable marker
-        s = s.replace(Regex("""\[s:[^:\]]+:([^\]]+)\]""")) { "[${it.groupValues[1]}]" }
+        // Keep [s:pack:name] / [s:num] intact so RichEmoteText renders real inline emote images
         // [url=xxx]label[/url] -> label (xxx)
         s = s.replace(Regex("""\[url=([^\]]+)\]([\s\S]*?)\[/url\]""", RegexOption.IGNORE_CASE)) {
             val label = it.groupValues[2].trim()

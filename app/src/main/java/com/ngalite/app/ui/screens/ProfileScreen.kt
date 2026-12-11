@@ -31,9 +31,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.ngalite.app.BuildConfig
 import com.ngalite.app.ui.NgaUiState
 import com.ngalite.app.ui.theme.LocalNgaColors
@@ -99,6 +101,14 @@ fun ProfileScreen(
                         fontWeight = FontWeight.Bold,
                         color = c.pillActiveInk
                     )
+                    if (!acc?.avatarUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = acc?.avatarUrl,
+                            contentDescription = acc?.username,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp))
+                        )
+                    }
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {

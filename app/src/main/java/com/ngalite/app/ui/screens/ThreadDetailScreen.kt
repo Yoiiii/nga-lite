@@ -52,6 +52,7 @@ import coil.compose.AsyncImage
 import com.ngalite.app.data.model.PostFloor
 import com.ngalite.app.ui.ComposeRequest
 import com.ngalite.app.ui.NgaUiState
+import com.ngalite.app.ui.components.RichEmoteText
 import com.ngalite.app.ui.theme.LocalNgaColors
 import com.ngalite.app.util.BbBlock
 import com.ngalite.app.util.BbCodeParser
@@ -308,7 +309,7 @@ private fun FloorReadingItem(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(26.dp)
+                            .size(28.dp)
                             .clip(CircleShape)
                             .background(c.surfaceSubtle)
                             .border(0.75.dp, c.hairlineStrong, CircleShape),
@@ -320,6 +321,14 @@ private fun FloorReadingItem(
                             fontWeight = FontWeight.Bold,
                             color = c.ink
                         )
+                        if (floor.avatarUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = floor.avatarUrl,
+                                contentDescription = floor.author,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                            )
+                        }
                     }
                     Text(
                         text = floor.author,
@@ -352,10 +361,10 @@ private fun FloorReadingItem(
                 blocks.forEach { block ->
                     when (block) {
                         is BbBlock.Text -> {
-                            Text(
+                            RichEmoteText(
                                 text = block.content,
                                 fontSize = 15.sp,
-                                lineHeight = 25.sp,
+                                lineHeight = 26.sp,
                                 color = c.ink
                             )
                         }
@@ -372,10 +381,10 @@ private fun FloorReadingItem(
                                         .height(48.dp)
                                         .background(c.quoteBar)
                                 )
-                                Text(
+                                RichEmoteText(
                                     text = block.content,
                                     fontSize = 13.sp,
-                                    lineHeight = 20.sp,
+                                    lineHeight = 21.sp,
                                     color = c.inkSecondary,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                                 )
@@ -413,10 +422,10 @@ private fun FloorReadingItem(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     floor.comments.forEach { cm ->
-                        Text(
+                        RichEmoteText(
                             text = "${cm.author}：${cm.content}",
                             fontSize = 12.5.sp,
-                            lineHeight = 19.sp,
+                            lineHeight = 20.sp,
                             color = c.inkSecondary
                         )
                     }
@@ -502,10 +511,10 @@ private fun CollapsibleBlock(title: String, content: String) {
             )
         }
         if (expanded) {
-            Text(
+            RichEmoteText(
                 text = content.ifBlank { "（无内容）" },
                 fontSize = 13.5.sp,
-                lineHeight = 21.sp,
+                lineHeight = 22.sp,
                 color = c.inkSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
